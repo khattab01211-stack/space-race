@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Space Race — سباق الفضاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050818;
+    --surface: rgba(12, 18, 46, 0.86);
+    --surface-solid: #0c122e;
+    --border: rgba(88, 118, 255, 0.34);
+    --cyan: #2ef2ff;
+    --violet: #9d5cff;
+    --magenta: #ff2e88;
+    --emerald: #00f59b;
+    --amber: #ffb84d;
+    --gold: #ffd447;
+    --text: #f0f4ff;
+    --muted: #9aa7d4;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Cairo", "Chakra Petch", system-ui, sans-serif;
+    overflow-x: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Energetic Neon Space Background with Parallax & Boost */
+  .space-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(61, 123, 255, 0.26), transparent 45%),
+      radial-gradient(circle at 85% 25%, rgba(157, 92, 255, 0.26), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(46, 242, 255, 0.16), transparent 55%),
+      linear-gradient(180deg, #05081a 0%, #070c26 55%, #040614 100%);
+    transition: background 0.5s ease, filter 0.4s ease;
+  }
+
+  body.warp-surge .space-bg {
+    filter: brightness(1.22) saturate(1.25);
+  }
+
+  body.mood-win .space-bg {
+    background:
+      radial-gradient(circle at 25% 20%, rgba(0, 245, 155, 0.34), transparent 48%),
+      radial-gradient(circle at 78% 25%, rgba(255, 212, 71, 0.3), transparent 52%),
+      radial-gradient(circle at 50% 78%, rgba(46, 242, 255, 0.28), transparent 55%),
+      linear-gradient(180deg, #061529 0%, #0a1f38 55%, #050d1e 100%);
+  }
+
+  body.mood-loss .space-bg {
+    background:
+      radial-gradient(circle at 25% 20%, rgba(255, 46, 136, 0.24), transparent 48%),
+      radial-gradient(circle at 75% 75%, rgba(120, 56, 210, 0.24), transparent 52%),
+      linear-gradient(180deg, #11071e 0%, #0b071a 60%, #05030d 100%);
+  }
+
+  .nebula {
+    position: absolute;
+    width: 64vmax;
+    height: 64vmax;
+    border-radius: 50%;
+    filter: blur(55px);
+    opacity: 0.36;
+    will-change: transform;
+    animation: nebulaFloat 24s ease-in-out infinite alternate;
+  }
+
+  .nebula-1 {
+    background: #3d5afe;
+    top: -22vmax;
+    right: -18vmax;
+  }
+
+  .nebula-2 {
+    background: #9d5cff;
+    bottom: -24vmax;
+    left: -20vmax;
+    animation-duration: 30s;
+    animation-direction: alternate-reverse;
+  }
+
+  .starfield, .starfield-far {
+    position: absolute;
+    inset: -160px;
+    will-change: transform;
+  }
+
+  .starfield-far {
+    background-image:
+      radial-gradient(1px 1px at 30px 45px, rgba(255, 255, 255, 0.65), transparent),
+      radial-gradient(1.2px 1.2px at 110px 95px, rgba(157, 92, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 70px 145px, rgba(255, 255, 255, 0.55), transparent);
+    background-size: 180px 180px;
+    animation: starDriftSlow 68s linear infinite;
+  }
+
+  .starfield {
+    background-image:
+      radial-gradient(2px 2px at 24px 36px, #ffffff, transparent),
+      radial-gradient(1.5px 1.5px at 92px 84px, #8cf8ff, transparent),
+      radial-gradient(1.8px 1.8px at 144px 128px, #e0c3ff, transparent),
+      radial-gradient(1.2px 1.2px at 64px 142px, #ffd447, transparent);
+    background-size: 160px 160px;
+    opacity: 0.9;
+    animation: starDrift 34s linear infinite;
+  }
+
+  body.warp-surge .starfield {
+    animation-duration: 8s;
+  }
+
+  @keyframes nebulaFloat {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-7vmax, 6vmax, 0) scale(1.14); }
+  }
+
+  @keyframes starDriftSlow {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(180px, 180px, 0); }
+  }
+
+  @keyframes starDrift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(160px, 160px, 0); }
+  }
+
+  /* Celebration Particles Canvas on Win */
+  #celebrationCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  /* Main Container */
+  .app-shell {
+    width: 100%;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 14px 12px 32px;
+  }
+
+  /* Header Bar */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: clamp(22px, 5.2vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(46, 242, 255, 0.55), 0 0 28px rgba(157, 92, 255, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-en {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 0.78em;
+    color: var(--violet);
+    letter-spacing: 0.08em;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(46, 242, 255, 0.3);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Glass Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+  }
+
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .step-dot {
+    height: 7px;
+    width: 26px;
+    border-radius: 999px;
+    background: rgba(154, 167, 212, 0.22);
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .step-dot.active {
+    width: 42px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 12px rgba(46, 242, 255, 0.5);
+  }
+
+  .step-dot.done {
+    background: var(--emerald);
+  }
+
+  .welcome-hero {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: rgba(46, 242, 255, 0.1);
+    border: 1px solid rgba(46, 242, 255, 0.35);
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    margin: 0 0 6px;
+    font-size: clamp(20px, 4.5vw, 26px);
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .step-subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Name Input */
+  .input-group {
+    max-width: 440px;
+    margin: 0 auto 18px;
+  }
+
+  .name-input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: rgba(5, 9, 25, 0.88);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .name-input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(46, 242, 255, 0.28);
+  }
+
+  .error-hint {
+    min-height: 20px;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--magenta);
+    text-align: center;
+  }
+
+  /* 6 Distinct Shapes Grid */
+  .shapes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 480px) {
+    .shapes-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .shape-card {
+    border: 1.5px solid var(--border);
+    background: rgba(8, 13, 36, 0.78);
+    border-radius: 16px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text);
+    transition: transform 0.15s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .shape-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(46, 242, 255, 0.65);
+    background: rgba(20, 31, 78, 0.85);
+  }
+
+  .shape-card.selected {
+    border-color: var(--cyan);
+    background: rgba(46, 242, 255, 0.14);
+    box-shadow: 0 0 20px rgba(46, 242, 255, 0.28);
+  }
+
+  .shape-icon-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .shape-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .shape-kind {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Difficulty Options */
+  .diff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 560px) {
+    .diff-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .diff-card {
+    border: 1.5px solid var(--border);
+    background: rgba(8, 13, 36, 0.78);
+    border-radius: 16px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--text);
+    transition: transform 0.15s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .diff-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(157, 92, 255, 0.7);
+  }
+
+  .diff-card.selected {
+    border-color: var(--cyan);
+    background: rgba(46, 242, 255, 0.14);
+    box-shadow: 0 0 20px rgba(46, 242, 255, 0.26);
+  }
+
+  .diff-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .diff-easy { color: var(--emerald); background: rgba(0, 245, 155, 0.14); border: 1px solid rgba(0, 245, 155, 0.4); }
+  .diff-hard { color: var(--amber); background: rgba(255, 184, 77, 0.15); border: 1px solid rgba(255, 184, 77, 0.45); }
+  .diff-extreme { color: #ff6ea8; background: rgba(255, 46, 136, 0.18); border: 1px solid rgba(255, 46, 136, 0.55); }
+
+  .diff-tiles {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .diff-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Buttons */
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-primary {
+    flex: 1;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2b6eff 0%, #9d5cff 100%);
+    box-shadow: 0 8px 24px rgba(102, 75, 255, 0.42);
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 28px rgba(46, 242, 255, 0.45);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: rgba(12, 18, 46, 0.85);
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--cyan);
+    background: rgba(24, 36, 92, 0.9);
+  }
+
+  /* Active Game HUD */
+  .hud-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .racer-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .racer-pill.ai {
+    justify-content: flex-end;
+    text-align: left;
+  }
+
+  .racer-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(46, 242, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .racer-pill.ai .racer-avatar {
+    border-color: rgba(255, 46, 136, 0.45);
+  }
+
+  .racer-info {
+    min-width: 0;
+  }
+
+  .racer-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .racer-pos {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+
+  .racer-pill.ai .racer-pos {
+    color: var(--magenta);
+  }
+
+  .turn-badge {
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid rgba(46, 242, 255, 0.45);
+    background: rgba(46, 242, 255, 0.12);
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  .turn-badge.ai-turn {
+    border-color: rgba(255, 46, 136, 0.55);
+    background: rgba(255, 46, 136, 0.14);
+    color: var(--magenta);
+  }
+
+  /* Compact Run Telemetry Strip (Stage + Best Record) */
+  .run-meta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: rgba(8, 13, 36, 0.72);
+    border: 1px solid rgba(88, 118, 255, 0.24);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .run-meta-val {
+    color: var(--gold);
+  }
+
+  /* Unmistakable Tile Key (Rewards vs Traps) */
+  .tile-key {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .tile-key {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .key-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .key-chip.reward {
+    background: rgba(0, 245, 155, 0.12);
+    border: 1px solid rgba(0, 245, 155, 0.55);
+    color: #8effd4;
+  }
+
+  .key-chip.star-reward {
+    background: rgba(46, 242, 255, 0.12);
+    border: 1px solid rgba(46, 242, 255, 0.55);
+    color: #a8fbff;
+  }
+
+  .key-chip.trap-meteor {
+    background: rgba(255, 120, 40, 0.15);
+    border: 1px solid rgba(255, 138, 56, 0.65);
+    color: #ffc299;
+  }
+
+  .key-chip.trap-hole {
+    background: rgba(255, 24, 92, 0.18);
+    border: 1px solid rgba(255, 46, 136, 0.72);
+    color: #ff9ec7;
+  }
+
+  /* Dynamic Serpentine Board Frame (7 cols, scales cleanly for 70, 110, 200 tiles) */
+  .board-frame {
+    background: rgba(6, 10, 28, 0.9);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 8px;
+    box-shadow: inset 0 0 28px rgba(45, 75, 195, 0.25), 0 12px 30px rgba(0, 0, 0, 0.5);
+    margin-bottom: 12px;
+    max-height: 62vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tile {
+    aspect-ratio: 1 / 1;
+    border-radius: 9px;
+    border: 1px solid rgba(90, 115, 225, 0.28);
+    background: rgba(14, 21, 56, 0.76);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .tile.active-step {
+    box-shadow: 0 0 14px rgba(46, 242, 255, 0.65), inset 0 0 8px rgba(255, 255, 255, 0.28);
+    border-color: #ffffff;
+    z-index: 2;
+  }
+
+  .tile-num {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(196, 208, 250, 0.72);
+    line-height: 1;
+  }
+
+  .tile-tag {
+    position: absolute;
+    bottom: 2px;
+    left: 3px;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 1px 3px;
+    border-radius: 4px;
+  }
+
+  /* Distinct Reward Styles (Green / Cyan Glow + Up Arrow) */
+  .tile.boost {
+    background: linear-gradient(155deg, rgba(0, 245, 155, 0.28), rgba(6, 98, 76, 0.16));
+    border: 1.5px solid var(--emerald);
+    box-shadow: inset 0 0 10px rgba(0, 245, 155, 0.32), 0 0 8px rgba(0, 245, 155, 0.16);
+  }
+  .tile.boost::before {
+    content: "▲ مكافأة";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 7px;
+    font-weight: 800;
+    color: #9effdc;
+    background: rgba(0, 145, 95, 0.55);
+    padding: 1px 3px;
+    border-radius: 4px;
+    line-height: 1.1;
+  }
+  .tile.boost .tile-tag {
+    background: rgba(0, 245, 155, 0.28);
+    color: #8effd4;
+    border: 1px solid rgba(0, 245, 155, 0.5);
+  }
+
+  .tile.star {
+    background: linear-gradient(155deg, rgba(46, 242, 255, 0.26), rgba(22, 86, 195, 0.16));
+    border: 1.5px solid var(--cyan);
+    box-shadow: inset 0 0 10px rgba(46, 242, 255, 0.3), 0 0 8px rgba(46, 242, 255, 0.16);
+  }
+  .tile.star::before {
+    content: "▲ مكافأة";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 7px;
+    font-weight: 800;
+    color: #b4fcff;
+    background: rgba(16, 118, 168, 0.58);
+    padding: 1px 3px;
+    border-radius: 4px;
+    line-height: 1.1;
+  }
+  .tile.star .tile-tag {
+    background: rgba(46, 242, 255, 0.26);
+    color: #a8fbff;
+    border: 1px solid rgba(46, 242, 255, 0.5);
+  }
+
+  /* Distinct Trap Styles (Red/Orange Hazard + Down/Warning Sign) */
+  .tile.meteor {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(255, 112, 36, 0.26),
+        rgba(255, 112, 36, 0.26) 5px,
+        rgba(95, 22, 10, 0.34) 5px,
+        rgba(95, 22, 10, 0.34) 10px
+      );
+    border: 1.5px solid #ff7a2e;
+    box-shadow: inset 0 0 10px rgba(255, 112, 36, 0.35);
+  }
+  .tile.meteor::before {
+    content: "▼ فخ";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 7px;
+    font-weight: 800;
+    color: #ffe0cc;
+    background: rgba(175, 48, 10, 0.78);
+    padding: 1px 3px;
+    border-radius: 4px;
+    line-height: 1.1;
+  }
+  .tile.meteor .tile-tag {
+    background: rgba(255, 92, 24, 0.38);
+    color: #ffd6ba;
+    border: 1px solid rgba(255, 138, 56, 0.65);
+  }
+
+  .tile.hole {
+    background:
+      repeating-linear-gradient(
+        45deg,
+        rgba(255, 20, 90, 0.32),
+        rgba(255, 20, 90, 0.32) 5px,
+        rgba(56, 6, 32, 0.45) 5px,
+        rgba(56, 6, 32, 0.45) 10px
+      );
+    border: 1.5px solid var(--magenta);
+    box-shadow: inset 0 0 12px rgba(255, 46, 136, 0.42);
+  }
+  .tile.hole::before {
+    content: "▼ فخ";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 7px;
+    font-weight: 800;
+    color: #ffd1e6;
+    background: rgba(165, 12, 72, 0.82);
+    padding: 1px 3px;
+    border-radius: 4px;
+    line-height: 1.1;
+  }
+  .tile.hole .tile-tag {
+    background: rgba(255, 36, 120, 0.4);
+    color: #ffc8e0;
+    border: 1px solid rgba(255, 76, 156, 0.68);
+  }
+
+  .tile.goal {
+    background:
+      linear-gradient(135deg, rgba(255, 212, 71, 0.34), rgba(46, 242, 255, 0.22)),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 6px,
+        rgba(0, 0, 0, 0.2) 6px,
+        rgba(0, 0, 0, 0.2) 12px
+      );
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 16px rgba(255, 212, 71, 0.5), inset 0 0 12px rgba(46, 242, 255, 0.25);
+  }
+  .tile.goal::before {
+    content: "FINISH";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 6.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #151000;
+    background: var(--gold);
+    padding: 1px 3px;
+    border-radius: 3px;
+    line-height: 1.1;
+  }
+  .tile.goal .tile-tag {
+    background: rgba(255, 212, 71, 0.38);
+    color: #fff6c9;
+    border: 1px solid var(--gold);
+    font-weight: 800;
+  }
+
+  .tile-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Player & AI Shapes Rendered Directly & Scaled Inside Board Tiles + Thruster Glow */
+  .tokens-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    pointer-events: none;
+    z-index: 3;
+    padding: 2px;
+  }
+
+  .board-shape-svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 7px rgba(46, 242, 255, 0.9)) drop-shadow(0 3px 5px rgba(0, 245, 155, 0.45));
+    animation: popIn 0.18s ease-out;
+  }
+
+  .board-shape-svg.ai {
+    filter: drop-shadow(0 0 7px rgba(255, 46, 136, 0.92)) drop-shadow(0 3px 5px rgba(157, 92, 255, 0.45));
+  }
+
+  .tokens-layer.dual .board-shape-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.66); }
+    to { transform: scale(1); }
+  }
+
+  /* Dice & Action Bar */
+  .play-bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  @media (max-width: 460px) {
+    .play-bar {
+      grid-template-columns: 1fr auto;
+    }
+    .restart-inline-btn {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .dice-display {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    border: 2px solid var(--cyan);
+    background: rgba(6, 10, 28, 0.92);
+    color: var(--cyan);
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(46, 242, 255, 0.25);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dice-display.rolling {
+    animation: diceWobble 0.3s infinite;
+  }
+
+  @keyframes diceWobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-11deg) scale(1.08); }
+    75% { transform: rotate(11deg) scale(1.08); }
+  }
+
+  /* End Screen Overlay (Win / Loss) */
+  .result-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(4, 7, 18, 0.78);
+    backdrop-filter: blur(8px);
+  }
+
+  .result-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 24px;
+    padding: 28px 22px;
+    text-align: center;
+    background: var(--surface-solid);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 48px rgba(46, 242, 255, 0.35);
+    animation: modalRise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .result-card.win {
+    border-color: var(--emerald);
+    background: linear-gradient(160deg, rgba(10, 38, 46, 0.96), rgba(14, 22, 58, 0.96));
+    box-shadow: 0 0 55px rgba(0, 245, 155, 0.38), 0 0 25px rgba(255, 212, 71, 0.25);
+  }
+
+  .result-card.loss {
+    border-color: var(--magenta);
+    background: linear-gradient(160deg, rgba(38, 12, 38, 0.96), rgba(16, 10, 34, 0.96));
+    box-shadow: 0 0 48px rgba(255, 46, 136, 0.32);
+  }
+
+  @keyframes modalRise {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-emoji {
+    font-size: 56px;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .result-heading {
+    margin: 0 0 10px;
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .result-card.win .result-heading {
+    color: var(--emerald);
+  }
+
+  .result-card.loss .result-heading {
+    color: #ff80b7;
+  }
+
+  .result-message {
+    margin: 0 0 22px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared SVG Definitions for 6 Shapes, AI Drone, and Distinct Trap/Reward Badges -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Shape 1: Spaceship Falcon -->
+    <g id="shape-falcon" viewBox="0 0 36 36">
+      <polygon points="18,3 29,28 18,22 7,28" fill="#18428c" stroke="#2ef2ff" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="18" cy="15" r="3.5" fill="#2ef2ff"/>
+    </g>
+
+    <!-- Shape 2: Star Cruiser -->
+    <g id="shape-cruiser" viewBox="0 0 36 36">
+      <path d="M18,4 L30,17 L24,31 L18,26 L12,31 L6,17 Z" fill="#164e46" stroke="#00f59b" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="18,10 22,18 18,22 14,18" fill="#00f59b"/>
+    </g>
+
+    <!-- Shape 3: Neon Hexagon -->
+    <g id="shape-hexagon" viewBox="0 0 36 36">
+      <polygon points="18,4 30,11 30,25 18,32 6,25 6,11" fill="#32186e" stroke="#b67dff" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="18" cy="18" r="5" fill="none" stroke="#2ef2ff" stroke-width="2"/>
+    </g>
+
+    <!-- Shape 4: Cosmic Diamond -->
+    <g id="shape-diamond" viewBox="0 0 36 36">
+      <polygon points="18,3 32,18 18,33 4,18" fill="#5e3b0c" stroke="#ffd447" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="18,10 25,18 18,26 11,18" fill="#ffd447"/>
+    </g>
+
+    <!-- Shape 5: Orbital Ring -->
+    <g id="shape-ring" viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="9" fill="#122c5e" stroke="#2ef2ff" stroke-width="2.2"/>
+      <ellipse cx="18" cy="18" rx="15" ry="5.5" transform="rotate(-24 18 18)" fill="none" stroke="#ff79b4" stroke-width="2"/>
+    </g>
+
+    <!-- Shape 6: Plasma Triangle -->
+    <g id="shape-triangle" viewBox="0 0 36 36">
+      <polygon points="18,5 31,29 5,29" fill="#591538" stroke="#ff2e88" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="18" cy="21" r="4" fill="#ff79b4"/>
+    </g>
+
+    <!-- AI Shapes by Difficulty (Distinct from Player's 6 Shapes) -->
+    <g id="shape-ai-easy" viewBox="0 0 36 36">
+      <polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="#2c144d" stroke="#ff5ca8" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="18" cy="18" r="3.4" fill="#ff9ed0"/>
+    </g>
+
+    <g id="shape-ai-hard" viewBox="0 0 36 36">
+      <path d="M18,3 L22.5,13.5 L33,18 L22.5,22.5 L18,33 L13.5,22.5 L3,18 L13.5,13.5 Z" fill="#520c2c" stroke="#ff2e88" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="18" cy="18" r="3.2" fill="#ffd1e6"/>
+    </g>
+
+    <g id="shape-ai-extreme" viewBox="0 0 36 36">
+      <path d="M5,27 L8,9 L14.5,18 L18,5 L21.5,18 L28,9 L31,27 Z" fill="#5e0924" stroke="#ff3b7f" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="18,21 22,25 18,29 14,25" fill="#ff94b8"/>
+    </g>
+
+    <!-- Reward 1: Warp Boost -->
+    <g id="icon-boost" viewBox="0 0 24 24">
+      <polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="#00f59b" stroke="#d4ffef" stroke-width="1.2" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Reward 2: Star Bonus -->
+    <g id="icon-star" viewBox="0 0 24 24">
+      <polygon points="12,2.5 14.9,8.5 21.5,9.4 16.7,14 17.9,20.6 12,17.4 6.1,20.6 7.3,14 2.5,9.4 9.1,8.5" fill="#2ef2ff" stroke="#d9fcff" stroke-width="1.2" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Trap 1: Meteor Trap -->
+    <g id="icon-meteor" viewBox="0 0 24 24">
+      <circle cx="13" cy="13" r="6.5" fill="#ff6a1a" stroke="#ffd2b3" stroke-width="1.4"/>
+      <line x1="3" y1="4" x2="8.5" y2="9.5" stroke="#ffb84d" stroke-width="2" stroke-linecap="round"/>
+      <line x1="16" y1="10" x2="10" y2="16" stroke="#4d1400" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Trap 2: Black Hole Trap -->
+    <g id="icon-hole" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="#ff2e88" stroke-width="1.8" stroke-dasharray="4 2"/>
+      <circle cx="12" cy="12" r="5" fill="#180412" stroke="#ff85ba" stroke-width="1.4"/>
+    </g>
+
+    <!-- Goal: Finish Line -->
+    <g id="icon-goal" viewBox="0 0 24 24">
+      <line x1="5" y1="3" x2="5" y2="21" stroke="#ffd447" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="6" y="4" width="13" height="9" rx="1.5" fill="#ffd447" stroke="#fff7cf" stroke-width="1.2"/>
+      <rect x="7" y="5" width="3.5" height="3.5" fill="#121836"/>
+      <rect x="14" y="5" width="3.5" height="3.5" fill="#121836"/>
+      <rect x="10.5" y="8.5" width="3.5" height="3.5" fill="#121836"/>
+    </g>
+
+    <!-- Sound Icons -->
+    <g id="icon-sound-on" viewBox="0 0 24 24">
+      <polygon points="4,9 9,9 15,4 15,20 9,15 4,15" fill="#2ef2ff"/>
+      <path d="M18.5,8.5 A5,5 0 0,1 18.5,15.5" fill="none" stroke="#2ef2ff" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="icon-sound-off" viewBox="0 0 24 24">
+      <polygon points="4,9 9,9 15,4 15,20 9,15 4,15" fill="#9aa7d4"/>
+      <line x1="18" y1="9" x2="22" y2="15" stroke="#ff2e88" stroke-width="2" stroke-linecap="round"/>
+      <line x1="22" y1="9" x2="18" y2="15" stroke="#ff2e88" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="space-bg" aria-hidden="true">
+  <div class="nebula nebula-1"></div>
+  <div class="nebula nebula-2"></div>
+  <div class="starfield-far"></div>
+  <div class="starfield"></div>
+</div>
+
+<canvas id="celebrationCanvas" hidden></canvas>
+
+<div class="app-shell">
+  <header class="top-header">
+    <h1 class="brand-title">
+      <span>سباق الفضاء</span>
+      <span class="brand-en">SPACE RACE</span>
+    </h1>
+    <button id="muteBtn" class="icon-btn" type="button" aria-label="كتم أو تشغيل الصوت" title="الصوت">
+      <svg width="20" height="20"><use href="#icon-sound-on"></use></svg>
+    </button>
+  </header>
+
+  <!-- Step 1: Welcoming Screen + Player Name -->
+  <section id="stepName" class="panel">
+    <div class="step-indicator" aria-hidden="true">
+      <span class="step-dot active"></span>
+      <span class="step-dot"></span>
+      <span class="step-dot"></span>
+    </div>
+    <div class="welcome-hero">
+      <div class="welcome-badge">🚀 مرحباً بك في مجرة النيون</div>
+      <h2 class="step-title">انطلق في سباق الفضاء الطويل!</h2>
+      <p class="step-subtitle">اكتب اسمك اللي هتدخل بيه السباق، وبعدها اختار شكلك ومستوى الصعوبة (70 أو 110 أو 200 مربع).</p>
+    </div>
+
+    <div class="input-group">
+      <input id="playerNameInput" class="name-input" type="text" maxlength="18" placeholder="اكتب اسمك هنا..." autocomplete="off">
+      <div id="nameError" class="error-hint" role="alert"></div>
+    </div>
+
+    <div class="actions-row">
+      <button id="toShapeBtn" class="btn-primary" type="button">التالي: اختيار الشكل</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Choose 1 of 6 Distinct Shapes -->
+  <section id="stepShape" class="panel" hidden>
+    <div class="step-indicator" aria-hidden="true">
+      <span class="step-dot done"></span>
+      <span class="step-dot active"></span>
+      <span class="step-dot"></span>
+    </div>
+    <div class="welcome-hero">
+      <h2 class="step-title">اختر شكلك في السباق</h2>
+      <p class="step-subtitle">حدد الشكل المميز اللي هيمثلك على لوحة السباق.</p>
+    </div>
+
+    <div id="shapesGrid" class="shapes-grid" role="radiogroup" aria-label="اختيار الشكل"></div>
+
+    <div class="actions-row">
+      <button id="backToNameBtn" class="btn-secondary" type="button">رجوع</button>
+      <button id="toDiffBtn" class="btn-primary" type="button">التالي: مستوى الصعوبة</button>
+    </div>
+  </section>
+
+  <!-- Step 3: Choose Difficulty (70 / 110 / 200 tiles) -->
+  <section id="stepDiff" class="panel" hidden>
+    <div class="step-indicator" aria-hidden="true">
+      <span class="step-dot done"></span>
+      <span class="step-dot done"></span>
+      <span class="step-dot active"></span>
+    </div>
+    <div class="welcome-hero">
+      <h2 class="step-title">اختر مستوى الصعوبة وطول المسار</h2>
+      <p class="step-subtitle">ابدأ بالـ 70 مربعاً أو جرّب التحدي الأطول في 110 و200 مربع.</p>
+    </div>
+
+    <div id="diffGrid" class="diff-grid" role="radiogroup" aria-label="مستوى الصعوبة">
+      <button type="button" class="diff-card selected" data-diff="easy" role="radio" aria-checked="true">
+        <span class="diff-badge diff-easy">سهل</span>
+        <div class="diff-tiles">70 مربع</div>
+        <div class="diff-desc">الخصم يرمي من 1 إلى 4، بداية مثالية.</div>
+      </button>
+      <button type="button" class="diff-card" data-diff="hard" role="radio" aria-checked="false">
+        <span class="diff-badge diff-hard">صعب</span>
+        <div class="diff-tiles">110 مربع</div>
+        <div class="diff-desc">مسار أطول والخصم يحصل على دفعة في الرميات العالية.</div>
+      </button>
+      <button type="button" class="diff-card" data-diff="extreme" role="radio" aria-checked="false">
+        <span class="diff-badge diff-extreme">الأصعب حاجة</span>
+        <div class="diff-tiles">200 مربع</div>
+        <div class="diff-desc">ماراثون فضائي شرس وخصم مندفع بقوة.</div>
+      </button>
+    </div>
+
+    <div class="actions-row">
+      <button id="backToShapeBtn" class="btn-secondary" type="button">رجوع</button>
+      <button id="startRaceBtn" class="btn-primary" type="button">ابدأ السباق الآن</button>
+    </div>
+  </section>
+
+  <!-- Active Board Screen -->
+  <section id="gameScreen" hidden>
+    <div class="hud-bar">
+      <div class="racer-pill">
+        <span id="hudPlayerAvatar" class="racer-avatar"></span>
+        <div class="racer-info">
+          <div id="hudPlayerName" class="racer-name">لاعب</div>
+          <div id="hudPlayerPos" class="racer-pos">1 / 70</div>
+        </div>
+      </div>
+
+      <div id="turnBadge" class="turn-badge">دورك</div>
+
+      <div class="racer-pill ai">
+        <div class="racer-info">
+          <div class="racer-name">الخصم الآلي</div>
+          <div id="hudAiPos" class="racer-pos">1 / 70</div>
+        </div>
+        <span id="hudAiAvatar" class="racer-avatar"></span>
+      </div>
+    </div>
+
+    <div class="run-meta-strip">
+      <span>المسار: <strong id="metaTrackInfo" class="run-meta-val">سهل • 70 مربع</strong></span>
+      <span>رمياتك: <strong id="metaRollsCount" class="run-meta-val">0</strong></span>
+      <span>أفضل فوز: <strong id="metaBestRecord" class="run-meta-val">--</strong></span>
+    </div>
+
+    <!-- Clear Visual Guide: Rewards vs Traps -->
+    <div class="tile-key" aria-label="دليل المربعات الخاصة">
+      <div class="key-chip reward">
+        <svg width="15" height="15"><use href="#icon-boost"></use></svg>
+        <span>مكافأة +5</span>
+      </div>
+      <div class="key-chip star-reward">
+        <svg width="15" height="15"><use href="#icon-star"></use></svg>
+        <span>نجمة +3</span>
+      </div>
+      <div class="key-chip trap-meteor">
+        <svg width="15" height="15"><use href="#icon-meteor"></use></svg>
+        <span>فخ نيازك -3</span>
+      </div>
+      <div class="key-chip trap-hole">
+        <svg width="15" height="15"><use href="#icon-hole"></use></svg>
+        <span>فخ ثقب أسود -7</span>
+      </div>
+    </div>
+
+    <div id="boardFrame" class="board-frame">
+      <div id="boardGrid" class="board-grid" aria-label="لوحة السباق"></div>
+    </div>
+
+    <div class="play-bar">
+      <button id="rollBtn" class="btn-primary" type="button">رمي النرد</button>
+      <div id="diceBox" class="dice-display" aria-label="نتيجة النرد">-</div>
+      <button id="changeSetupBtn" class="btn-secondary restart-inline-btn" type="button">إعداد جديد</button>
+    </div>
+  </section>
+</div>
+
+<!-- End Screen Modal (Win or Loss) -->
+<div id="resultOverlay" class="result-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="resultHeading">
+  <div id="resultCard" class="result-card">
+    <div id="resultEmoji" class="result-emoji" aria-hidden="true">🎉</div>
+    <h2 id="resultHeading" class="result-heading"></h2>
+    <p id="resultMessage" class="result-message"></p>
+    <div class="result-actions">
+      <button id="playAgainBtn" class="btn-primary" type="button">العب مرة أخرى</button>
+      <button id="backSetupBtn" class="btn-secondary" type="button">تغيير الاسم أو الشكل أو الصعوبة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const COLS = 7;
+  const BEST_STORAGE_KEY = 'space_race_best_rolls_v1';
+
+  const DIFF_CONFIG = {
+    easy: {
+      id: 'easy',
+      label: 'سهل',
+      totalTiles: 70,
+      aiShape: { iconId: 'shape-ai-easy', label: 'نجمة الخصم' }
+    },
+    hard: {
+      id: 'hard',
+      label: 'صعب',
+      totalTiles: 110,
+      aiShape: { iconId: 'shape-ai-hard', label: 'نجمة الخصم المتقدم' }
+    },
+    extreme: {
+      id: 'extreme',
+      label: 'الأصعب حاجة',
+      totalTiles: 200,
+      aiShape: { iconId: 'shape-ai-extreme', label: 'تاج الخصم الشرس' }
+    }
+  };
+
+  // 6 Distinct Selectable Shapes
+  const SHAPES = [
+    { id: 'falcon',   iconId: 'shape-falcon',   name: 'مركبة الصقر',   kind: 'مركبة فضاء' },
+    { id: 'cruiser',  iconId: 'shape-cruiser',  name: 'طراد النجوم',   kind: 'مركبة فضاء' },
+    { id: 'hexagon',  iconId: 'shape-hexagon',  name: 'سداسي النيون',  kind: 'شكل هندسي' },
+    { id: 'diamond',  iconId: 'shape-diamond',  name: 'معين الكواكب',  kind: 'شكل كوني' },
+    { id: 'ring',     iconId: 'shape-ring',     name: 'مدار الحلقة',   kind: 'شكل فلكي' },
+    { id: 'triangle', iconId: 'shape-triangle', name: 'مثلث البلازما', kind: 'شكل هندسي' }
+  ];
+
+  // Base 70-tile special layout scaled proportionally across 70, 110, and 200 tiles
+  const BASE_SPECIAL_70 = [
+    { pos: 5,  kind: 'boost',  iconId: 'icon-boost',  delta: 5,  tag: '+5' },
+    { pos: 11, kind: 'star',   iconId: 'icon-star',   delta: 3,  tag: '+3' },
+    { pos: 15, kind: 'meteor', iconId: 'icon-meteor', delta: -3, tag: '-3' },
+    { pos: 21, kind: 'boost',  iconId: 'icon-boost',  delta: 5,  tag: '+5' },
+    { pos: 26, kind: 'hole',   iconId: 'icon-hole',   delta: -7, tag: '-7' },
+    { pos: 32, kind: 'star',   iconId: 'icon-star',   delta: 3,  tag: '+3' },
+    { pos: 38, kind: 'meteor', iconId: 'icon-meteor', delta: -3, tag: '-3' },
+    { pos: 43, kind: 'boost',  iconId: 'icon-boost',  delta: 5,  tag: '+5' },
+    { pos: 48, kind: 'hole',   iconId: 'icon-hole',   delta: -7, tag: '-7' },
+    { pos: 54, kind: 'star',   iconId: 'icon-star',   delta: 3,  tag: '+3' },
+    { pos: 59, kind: 'meteor', iconId: 'icon-meteor', delta: -3, tag: '-3' },
+    { pos: 64, kind: 'hole',   iconId: 'icon-hole',   delta: -7, tag: '-7' }
+  ];
+
+  function buildSpecialTilesMap(totalTiles) {
+    const map = {};
+    const usedPositions = new Set([1, totalTiles]);
+    const scale = totalTiles / 70;
+
+    if (totalTiles === 70) {
+      for (const item of BASE_SPECIAL_70) {
+        map[item.pos] = { ...item };
+        usedPositions.add(item.pos);
+      }
+    } else {
+      const copies = totalTiles === 110 ? 1.55 : 2.8;
+      const totalItems = Math.round(BASE_SPECIAL_70.length * copies);
+      for (let i = 0; i < totalItems; i++) {
+        const template = BASE_SPECIAL_70[i % BASE_SPECIAL_70.length];
+        const cycle = Math.floor(i / BASE_SPECIAL_70.length);
+        let candidate = Math.round((template.pos + cycle * 70) * (totalTiles === 200 ? 1 : scale));
+        candidate = Math.max(3, Math.min(totalTiles - 2, candidate));
+        while (usedPositions.has(candidate) && candidate < totalTiles - 1) {
+          candidate += 1;
+        }
+        if (!usedPositions.has(candidate)) {
+          usedPositions.add(candidate);
+          map[candidate] = {
+            kind: template.kind,
+            iconId: template.iconId,
+            delta: template.delta,
+            tag: template.tag
+          };
+        }
+      }
+    }
+
+    map[totalTiles] = {
+      kind: 'goal',
+      iconId: 'icon-goal',
+      delta: 0,
+      tag: 'النهاية'
+    };
+    return map;
+  }
+
+  // --- High Score Storage ---
+  function loadBestRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(BEST_STORAGE_KEY) || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveBestRolls(diffId, rolls) {
+    try {
+      const records = loadBestRecords();
+      if (!records[diffId] || rolls < records[diffId]) {
+        records[diffId] = rolls;
+        localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(records));
+      }
+    } catch (_) {}
+  }
+
+  function getBestLabel(diffId) {
+    const records = loadBestRecords();
+    const val = records[diffId];
+    return typeof val === 'number' && val > 0 ? `${val} رمية` : '--';
+  }
+
+  // --- Web Audio API Synthesizer ---
+  let audioCtx = null;
+  let isMuted = false;
+
+  function ensureAudioContext() {
+    if (isMuted) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function tone(freq, wave = 'sine', duration = 0.14, gainPeak = 0.11, delaySec = 0) {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + delaySec;
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(gainPeak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    } catch (_) {}
+  }
+
+  const sfx = {
+    click: () => tone(520, 'sine', 0.07, 0.08),
+    diceTick: () => tone(330, 'triangle', 0.06, 0.08),
+    step: () => tone(580, 'sine', 0.06, 0.07),
+    reward: () => {
+      tone(523.25, 'triangle', 0.12, 0.11, 0);
+      tone(659.25, 'triangle', 0.12, 0.11, 0.08);
+      tone(880, 'triangle', 0.18, 0.12, 0.16);
+    },
+    trap: () => {
+      tone(240, 'sawtooth', 0.16, 0.11, 0);
+      tone(130, 'sawtooth', 0.24, 0.11, 0.12);
+    },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+        tone(f, 'triangle', 0.26, 0.14, idx * 0.11);
+      });
+    },
+    loss: () => {
+      [349.23, 311.13, 277.18, 220.0].forEach((f, idx) => {
+        tone(f, 'sine', 0.28, 0.11, idx * 0.16);
+      });
+    }
+  };
+
+  // --- Celebration Confetti / Sparkles for Win Screen ---
+  const canvas = document.getElementById('celebrationCanvas');
+  const ctx2d = canvas.getContext('2d');
+  let particles = [];
+  let animFrameId = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function startCelebration() {
+    stopCelebration();
+    resizeCanvas();
+    canvas.hidden = false;
+    const palette = ['#00f59b', '#ffd447', '#2ef2ff', '#ff79b4', '#b67dff'];
+    particles = Array.from({ length: 85 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      vx: (Math.random() - 0.5) * 2.6,
+      vy: Math.random() * 2.8 + 1.6,
+      size: Math.random() * 6 + 4,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.12,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    }));
+
+    const tick = () => {
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > canvas.height + 20) {
+          p.y = -15;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx2d.save();
+        ctx2d.translate(p.x, p.y);
+        ctx2d.rotate(p.rot);
+        ctx2d.fillStyle = p.color;
+        ctx2d.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx2d.restore();
+      }
+      animFrameId = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function stopCelebration() {
+    if (animFrameId !== null) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.hidden = true;
+  }
+
+  // --- Game State ---
+  const state = {
+    playerName: '',
+    shapeId: SHAPES[0].id,
+    diff: 'easy',
+    totalTiles: 70,
+    specialTiles: buildSpecialTilesMap(70),
+    p1Pos: 1,
+    aiPos: 1,
+    playerRolls: 0,
+    highlightTile: 1,
+    turn: 'p1',
+    busy: false,
+    finished: false
+  };
+
+  // --- DOM Helpers ---
+  const $ = id => document.getElementById(id);
+
+  function createSvgIcon(iconId, w, h, viewBox = '0 0 36 36') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', String(w));
+    svg.setAttribute('height', String(h));
+    svg.setAttribute('viewBox', viewBox);
+    const use = document.createElementNS('http://www.w3.org/1999/xlink', 'href', `#${iconId}`);
+    use.setAttribute('href', `#${iconId}`);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function setMood(mood) {
+    document.body.classList.remove('mood-win', 'mood-loss');
+    if (mood === 'win') document.body.classList.add('mood-win');
+    if (mood === 'loss') document.body.classList.add('mood-loss');
+  }
+
+  function triggerWarpSurge(durationMs = 650) {
+    document.body.classList.add('warp-surge');
+    setTimeout(() => document.body.classList.remove('warp-surge'), durationMs);
+  }
+
+  // --- Build 6 Shape Cards ---
+  function initShapePicker() {
+    const grid = $('shapesGrid');
+    grid.innerHTML = '';
+    for (const s of SHAPES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shape-card' + (s.id === state.shapeId ? ' selected' : '');
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(s.id === state.shapeId));
+
+      const box = document.createElement('span');
+      box.className = 'shape-icon-box';
+      box.appendChild(createSvgIcon(s.iconId, 34, 34));
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'shape-name';
+      nameEl.textContent = s.name;
+
+      const kindEl = document.createElement('span');
+      kindEl.className = 'shape-kind';
+      kindEl.textContent = s.kind;
+
+      btn.append(box, nameEl, kindEl);
+      btn.addEventListener('click', () => {
+        sfx.click();
+        state.shapeId = s.id;
+        grid.querySelectorAll('.shape-card').forEach(el => {
+          el.classList.remove('selected');
+          el.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('selected');
+        btn.setAttribute('aria-checked', 'true');
+      });
+
+      grid.appendChild(btn);
+    }
+  }
+
+  // --- Step Navigation ---
+  function showScreen(targetId) {
+    ['stepName', 'stepShape', 'stepDiff', 'gameScreen'].forEach(id => {
+      $(id).hidden = id !== targetId;
+    });
+  }
+
+  $('toShapeBtn').addEventListener('click', () => {
+    const val = $('playerNameInput').value.trim();
+    if (!val) {
+      $('nameError').textContent = 'من فضلك اكتب اسمك أولاً للبدء.';
+      $('playerNameInput').focus();
+      return;
+    }
+    $('nameError').textContent = '';
+    state.playerName = val;
+    sfx.click();
+    showScreen('stepShape');
+  });
+
+  $('playerNameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('toShapeBtn').click();
+    }
+  });
+
+  $('backToNameBtn').addEventListener('click', () => {
+    sfx.click();
+    showScreen('stepName');
+  });
+
+  $('toDiffBtn').addEventListener('click', () => {
+    sfx.click();
+    showScreen('stepDiff');
+  });
+
+  $('backToShapeBtn').addEventListener('click', () => {
+    sfx.click();
+    showScreen('stepShape');
+  });
+
+  document.querySelectorAll('#diffGrid .diff-card').forEach(card => {
+    card.addEventListener('click', () => {
+      sfx.click();
+      state.diff = card.dataset.diff;
+      document.querySelectorAll('#diffGrid .diff-card').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-checked', 'false');
+      });
+      card.classList.add('selected');
+      card.setAttribute('aria-checked', 'true');
+    });
+  });
+
+  $('muteBtn').addEventListener('click', () => {
+    isMuted = !isMuted;
+    const btn = $('muteBtn');
+    btn.innerHTML = '';
+    btn.appendChild(createSvgIcon(isMuted ? 'icon-sound-off' : 'icon-sound-on', 20, 20));
+    if (!isMuted) sfx.click();
+  });
+
+  // --- Serpentine Board Rendering ---
+  function getSerpentinePosition(tileNumber, totalTiles) {
+    const idx = tileNumber - 1;
+    const rowFromBottom = Math.floor(idx / COLS);
+    const colInRow = idx % COLS;
+    const col = rowFromBottom % 2 === 0 ? colInRow : (COLS - 1 - colInRow);
+    const totalRows = Math.ceil(totalTiles / COLS);
+    const row = (totalRows - 1) - rowFromBottom;
+    return { row, col };
+  }
+
+  function renderBoard(keepScroll = true) {
+    const grid = $('boardGrid');
+    const frame = $('boardFrame');
+    const prevScrollTop = frame.scrollTop;
+    const totalTiles = state.totalTiles;
+    const totalRows = Math.ceil(totalTiles / COLS);
+
+    grid.innerHTML = '';
+    const slotToTile = new Map();
+
+    for (let t = 1; t <= totalTiles; t++) {
+      const { row, col } = getSerpentinePosition(t, totalTiles);
+      slotToTile.set(`${row},${col}`, t);
+    }
+
+    const playerShape = SHAPES.find(s => s.id === state.shapeId) || SHAPES[0];
+    const cfg = DIFF_CONFIG[state.diff] || DIFF_CONFIG.easy;
+    const aiShape = cfg.aiShape;
+    let activeCellEl = null;
+
+    for (let r = 0; r < totalRows; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const tileNum = slotToTile.get(`${r},${c}`);
+        const cell = document.createElement('div');
+        cell.className = 'tile';
+
+        const special = state.specialTiles[tileNum];
+        if (special) {
+          cell.classList.add(special.kind);
+        }
+
+        if (tileNum === state.highlightTile) {
+          cell.classList.add('active-step');
+          activeCellEl = cell;
+        }
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'tile-num';
+        numSpan.textContent = String(tileNum);
+        cell.appendChild(numSpan);
+
+        if (special) {
+          const sym = document.createElement('span');
+          sym.className = 'tile-symbol';
+          sym.appendChild(createSvgIcon(special.iconId, 15, 15, '0 0 24 24'));
+          cell.appendChild(sym);
+
+          const tag = document.createElement('span');
+          tag.className = 'tile-tag';
+          tag.textContent = special.tag;
+          cell.appendChild(tag);
+        }
+
+        const hasP1 = state.p1Pos === tileNum;
+        const hasAi = state.aiPos === tileNum;
+        if (hasP1 || hasAi) {
+          const layer = document.createElement('div');
+          layer.className = 'tokens-layer' + (hasP1 && hasAi ? ' dual' : '');
+
+          if (hasP1) {
+            const pSvg = createSvgIcon(playerShape.iconId, 21, 21, '0 0 36 36');
+            pSvg.classList.add('board-shape-svg', 'player');
+            pSvg.setAttribute('aria-label', playerShape.name);
+            layer.appendChild(pSvg);
+          }
+
+          if (hasAi) {
+            const aiSvg = createSvgIcon(aiShape.iconId, 21, 21, '0 0 36 36');
+            aiSvg.classList.add('board-shape-svg', 'ai');
+            aiSvg.setAttribute('aria-label', aiShape.label);
+            layer.appendChild(aiSvg);
+          }
+
+          cell.appendChild(layer);
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    $('hudPlayerPos').textContent = `${state.p1Pos} / ${totalTiles}`;
+    $('hudAiPos').textContent = `${state.aiPos} / ${totalTiles}`;
+    $('metaRollsCount').textContent = String(state.playerRolls);
+    $('metaBestRecord').textContent = getBestLabel(state.diff);
+
+    if (keepScroll && prevScrollTop > 0) {
+      frame.scrollTop = prevScrollTop;
+    } else if (activeCellEl) {
+      activeCellEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  // --- Movement & Turn Engine ---
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+
+  function updateTurnUI() {
+    const badge = $('turnBadge');
+    const isPlayerTurn = state.turn === 'p1' && !state.busy && !state.finished;
+    $('rollBtn').disabled = !isPlayerTurn;
+    badge.textContent = state.turn === 'p1' ? 'دورك' : 'دور الخصم';
+    badge.classList.toggle('ai-turn', state.turn === 'ai');
+  }
+
+  async function rollDiceAnimation(finalValue) {
+    const box = $('diceBox');
+    box.classList.add('rolling');
+    for (let i = 0; i < 7; i++) {
+      box.textContent = String(Math.floor(Math.random() * 6) + 1);
+      sfx.diceTick();
+      await wait(55);
+    }
+    box.classList.remove('rolling');
+    box.textContent = String(finalValue);
+  }
+
+  function showEndScreen(won) {
+    state.finished = true;
+    state.busy = false;
+    updateTurnUI();
+
+    const cfg = DIFF_CONFIG[state.diff] || DIFF_CONFIG.easy;
+    const overlay = $('resultOverlay');
+    const card = $('resultCard');
+    const emojiEl = $('resultEmoji');
+    const headingEl = $('resultHeading');
+    const msgEl = $('resultMessage');
+
+    card.classList.remove('win', 'loss');
+
+    if (won) {
+      saveBestRolls(state.diff, state.playerRolls);
+      $('metaBestRecord').textContent = getBestLabel(state.diff);
+      setMood('win');
+      card.classList.add('win');
+      emojiEl.textContent = '🌟';
+      headingEl.textContent = `مبروك يا ${state.playerName}! فوز مستحق`;
+      msgEl.textContent = `أبدعت واجتهدت جداً ووصلت للمربع ${state.totalTiles} في مستوى (${cfg.label}) خلال ${state.playerRolls} رمية!`;
+      sfx.win();
+      startCelebration();
+    } else {
+      setMood('loss');
+      card.classList.add('loss');
+      emojiEl.textContent = '💫';
+      headingEl.textContent = `قربت جداً يا ${state.playerName}!`;
+      msgEl.textContent = `السباق في مستوى (${cfg.label} - ${state.totalTiles} مربع) مليان مفاجآت، والفرصة الجاية بتاعتك! خد نفس عميق وابدأ جولة جديدة بقوة.`;
+      sfx.loss();
+      stopCelebration();
+    }
+
+    overlay.hidden = false;
+  }
+
+  async function stepMove(who, delta, applySpecial = true) {
+    const prop = who === 'p1' ? 'p1Pos' : 'aiPos';
+    const dir = delta >= 0 ? 1 : -1;
+    const steps = Math.abs(delta);
+    const totalTiles = state.totalTiles;
+
+    for (let i = 0; i < steps; i++) {
+      const next = state[prop] + dir;
+      if (next < 1 || next > totalTiles) break;
+      state[prop] = next;
+      if (who === 'p1') state.highlightTile = next;
+      sfx.step();
+      renderBoard(false);
+      await wait(totalTiles >= 200 ? 75 : 110);
+    }
+
+    if (state[prop] >= totalTiles) {
+      state[prop] = totalTiles;
+      state.highlightTile = totalTiles;
+      renderBoard(false);
+      showEndScreen(who === 'p1');
+      return true;
+    }
+
+    if (applySpecial) {
+      const special = state.specialTiles[state[prop]];
+      if (special && special.delta !== 0) {
+        await wait(180);
+        if (special.delta > 0) {
+          sfx.reward();
+          if (who === 'p1') triggerWarpSurge(700);
+        } else {
+          sfx.trap();
+        }
+        return await stepMove(who, special.delta, false);
+      }
+    }
+
+    return false;
+  }
+
+  async function runTurnCycle() {
+    if (state.busy || state.finished || state.turn !== 'p1') return;
+    state.busy = true;
+    state.playerRolls += 1;
+    updateTurnUI();
+
+    const pRoll = Math.floor(Math.random() * 6) + 1;
+    await rollDiceAnimation(pRoll);
+    const pFinished = await stepMove('p1', pRoll, true);
+    if (pFinished) return;
+
+    state.turn = 'ai';
+    updateTurnUI();
+    await wait(380);
+    if (state.finished) return;
+
+    let aiRoll = state.diff === 'easy'
+      ? Math.floor(Math.random() * 4) + 1
+      : Math.floor(Math.random() * 6) + 1;
+
+    if (state.diff === 'hard' && aiRoll >= 4) {
+      aiRoll = Math.min(6, aiRoll + 1);
+    } else if (state.diff === 'extreme' && aiRoll >= 3) {
+      aiRoll = Math.min(6, aiRoll + 1);
+    }
+
+    await rollDiceAnimation(aiRoll);
+    const aiFinished = await stepMove('ai', aiRoll, true);
+    if (aiFinished) return;
+
+    state.turn = 'p1';
+    state.busy = false;
+    updateTurnUI();
+  }
+
+  function launchGame() {
+    stopCelebration();
+    setMood('normal');
+
+    const cfg = DIFF_CONFIG[state.diff] || DIFF_CONFIG.easy;
+    state.totalTiles = cfg.totalTiles;
+    state.specialTiles = buildSpecialTilesMap(cfg.totalTiles);
+
+    const playerShape = SHAPES.find(s => s.id === state.shapeId) || SHAPES[0];
+    const aiShape = cfg.aiShape;
+
+    const avatarBox = $('hudPlayerAvatar');
+    avatarBox.innerHTML = '';
+    avatarBox.appendChild(createSvgIcon(playerShape.iconId, 22, 22, '0 0 36 36'));
+    $('hudPlayerName').textContent = state.playerName;
+
+    const aiAvatarBox = $('hudAiAvatar');
+    aiAvatarBox.innerHTML = '';
+    aiAvatarBox.appendChild(createSvgIcon(aiShape.iconId, 22, 22, '0 0 36 36'));
+
+    $('metaTrackInfo').textContent = `${cfg.label} • ${cfg.totalTiles} مربع`;
+
+    state.p1Pos = 1;
+    state.aiPos = 1;
+    state.playerRolls = 0;
+    state.highlightTile = 1;
+    state.turn = 'p1';
+    state.busy = false;
+    state.finished = false;
+
+    $('diceBox').textContent = '-';
+    $('diceBox').classList.remove('rolling');
+    $('resultOverlay').hidden = true;
+
+    showScreen('gameScreen');
+    updateTurnUI();
+    renderBoard(false);
+    $('boardFrame').scrollTop = $('boardFrame').scrollHeight;
+  }
+
+  $('startRaceBtn').addEventListener('click', () => {
+    sfx.click();
+    launchGame();
+  });
+
+  $('rollBtn').addEventListener('click', runTurnCycle);
+
+  $('playAgainBtn').addEventListener('click', () => {
+    sfx.click();
+    launchGame();
+  });
+
+  $('backSetupBtn').addEventListener('click', () => {
+    sfx.click();
+    stopCelebration();
+    setMood('normal');
+    $('resultOverlay').hidden = true;
+    showScreen('stepName');
+  });
+
+  $('changeSetupBtn').addEventListener('click', () => {
+    if (state.busy) return;
+    sfx.click();
+    stopCelebration();
+    setMood('normal');
+    state.finished = false;
+    showScreen('stepName');
+  });
+
+  initShapePicker();
+})();
+</script>
+</body>
+</html>
